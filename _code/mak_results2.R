@@ -2,11 +2,12 @@
 
 # EDIT THIS FOR QUESTION AND DATE
 # options: selection, likelihood, omitted, reliability
-question <- "likelihood"
-date_run <- "2026-11-25"
+question <- "selection"
+date_run <- "2026-11-30"
 
 # load packages
 library(tidyverse)
+source("https://github.com/jjcurtin/lab_support/blob/main/format_path.R?raw=true")
 
 # set path to results
 path_chtc <- format_path(str_c("cov2/chtc/", question, "_", date_run))
@@ -70,4 +71,3 @@ results <- data |>
 # export data
 
 results|> write.csv(here::here(path_processed, file_name), row.names = FALSE)
-  

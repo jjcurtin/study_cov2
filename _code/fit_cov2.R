@@ -60,6 +60,12 @@ for (i in 1:n_sims_job) {
   if (question == "selection") {
     
     results <- dplyr::bind_rows(
+      get_results(model = fit_all_covs(di),
+                  method = "all_covs",
+                  sim_num = i),
+      get_results(model = fit_no_covs(di),
+                  method = "no_covs", 
+                  sim_num = i),
       get_results(model = fit_x(di),
                   method = "x",
                   sim_num = i),

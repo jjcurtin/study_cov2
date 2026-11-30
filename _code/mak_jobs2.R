@@ -2,7 +2,7 @@
 
 # EDIT THIS FOR QUESTION
 # options: selection, likelihood, omitted, reliability
-question <- "reliability"
+question <- "selection"
 
 library(tidyverse)
 source("https://github.com/jjcurtin/lab_support/blob/main/format_path.R?raw=true")
