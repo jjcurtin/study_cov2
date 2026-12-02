@@ -1,5 +1,27 @@
 # Meeting notes
 
+# 2026-12-1
+
+We reviewed and interpreted the preliminary results for the first three RQs (selection, likelihood, and omitted variables). In order to more fully understand what is happening, we discussed:
+
+- Expanding results to three decimal points (including both parameter estimates and error rates)
+- Creating density plots for the parameter estimates (which will be done separately for zero and non-zero x effects, and with separate lines for each DGP)
+- For the selection RQ, including an indicator for whether or not the covariate was included, and computing the percentage of datasets where the covariate is included
+- For the selection RQ, collapsing across the three DGPs (but retaining the ~40k simulations per research context)
+- For the likelihood RQ, disaggregating by DGP
+
+As next steps, Elise will:
+
+- Implement the changes above
+- Re-run the code for the selection RQ, freeing jobs as needed
+
+In addition, in the future we may:
+
+- For the likelihood RQ, increase the size of the effect of the omitted variables on X and Y (or, just mention in the discussion the fact that what we've modeled is a best case scenario where we only have one covariate and it has only a moderate effect size)
+- Find a way to adjust power to account for false positives (since it's currently misrepresenting things)
+- Combine the selection and likelihood RQs (depending on what process people are most likely to follow in selecting covariates)
+
+
 # 2026-11-24
 
 We decided the following:

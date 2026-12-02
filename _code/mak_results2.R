@@ -3,7 +3,11 @@
 # EDIT THIS FOR QUESTION AND DATE
 # options: selection, likelihood, omitted, reliability
 question <- "selection"
+
 date_run <- "2026-11-30"
+
+# options: ag or disag (for likelihood and selection), otherwise full
+specification <- "full"
 
 # load packages
 library(tidyverse)
@@ -14,7 +18,7 @@ path_chtc <- format_path(str_c("cov2/chtc/", question, "_", date_run))
 
 # set path to processed data
 path_processed <- format_path("cov2")
-                         
+
 # import combined results
 data <- data.table::fread(here::here(path_chtc, "batch_results.csv"))
 
@@ -36,14 +40,31 @@ data <- data |>
     count = 1
   )
 
+# create indicator for whether or not covariate was included
+
+data <- data |>
+  mutate(
+    cov_incl = case_when(
+      ndf == 2 ~ 1,
+      ndf == 1 ~ 0
+    ))
+
 # specify grouping variables for each RQ
 
 if (question == "selection"){
-  grouping_vars <- c("dgp", "method")
+  if (specification == "disag"){
+    grouping_vars <- c("dgp", "method")
+  } else if (specification == "ag"){
+    grouping_vars <- c("method")
+  }
 }
 
 if (question == "likelihood"){
-  grouping_vars <- c("condition")
+  if (specification == "disag"){
+    grouping_vars <- c("condition", "dgp")
+  } else if (specification == "ag"){
+    grouping_vars <- c("condition")
+  }
 }
 
 if (question == "omitted"){
@@ -54,20 +75,45 @@ if (question == "reliability"){
   grouping_vars <- c("e_c")
 }
 
-# compute average parameter estimates and type I & type II error rates by research context
+# create density plots
 
-file_name <- paste0("results_", question, ".csv")
+figure_name <- paste0("plot_", question, ".png")
+
+if (question == "likelihood"){
+  density_plot <- data |>
+    ggplot(aes(x = estimate, color = dgp)) +
+    geom_density() +
+    facet_wrap(condition ~ x_effect, ncol = 2)
+} else {
+  density_plot <- data |>
+    ggplot(aes(x = estimate, color = dgp)) +
+    geom_density() +
+    facet_wrap(~ x_effect)
+}
+
+# compute average parameter estimates, type I & type II error rates, and % of times cov is included
+
+file_name <- paste0("results_", question, "_", specification, ".csv")
 
 results <- data |>
   group_by(across(c(all_of(grouping_vars), "x_effect"))) |>
-  summarise(across(c("type_i", "type_ii", "estimate"), ~mean(.x, na.rm = TRUE)),
+  summarise(across(c("type_i", "type_ii", "estimate", "cov_incl"), ~mean(.x, na.rm = TRUE)),
             count = sum(count, na.rm = TRUE)) |>
   mutate(
-    across(where(is.numeric) & !count, ~sprintf("%.2f", .x)),
+    across(where(is.numeric) & !count, ~sprintf("%.3f", .x)),
     across(c("type_i", "type_ii"), ~ifelse(.x == "NaN", "--", .x))) |>
   arrange(x_effect, across(all_of(grouping_vars))) |>
   select(x_effect, everything())
 
-# export data
+# export density plot and summary
 
-results|> write.csv(here::here(path_processed, file_name), row.names = FALSE)
+ggsave(
+  filename = here::here(path_processed, figure_name),
+  plot = density_plot,
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 300
+)
+
+results |> write.csv(here::here(path_processed, file_name), row.names = FALSE)
